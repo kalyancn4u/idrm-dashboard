@@ -1,10 +1,10 @@
-# IDRM Posters — the authoritative product vision
+# IDRM Posters — Integrated Disaster Response Management
 
-> **The current MVP code is in [`idrm-mvp`](https://github.com/kalyancn4u/idrm-mvp).** `code/` in this repository is an earlier version, kept for reference.
+> **These posters describe another product than the rest of this repository.** They show Integrated *Disaster
+> Response* Management. The code and documents here are Identity Data & *Risk* Management, which only shares the
+> initials: see [`../README.md`](../README.md).
 
-> **These posters are the single source of truth for IDRM.** Everything in [`../docs/`](../docs/) and
-> [`../guides/`](../guides/) is written to match them. When a finalized specification refines a poster (see the
-> ADR-012 note below), the spec wins *and* the poster is flagged to be updated to match.
+The posters show the vision. The product as built differs in places (see [below](#what-changed-since-the-posters)).
 
 This folder holds **35 posters** (as PNG images) that tell IDRM's story from concept to execution, organised into
 **9 phases (0–8)**. Some posters span **multiple pages** — those are the `_0`, `_1` suffixes on the same poster
@@ -15,35 +15,29 @@ number (e.g. `..._poster_01_0.png` + `..._poster_01_1.png`). Filenames follow
 
 ## How to read them
 
-Open them in phase order (0 → 8). Each phase was distilled into a chapter of the overview documentation, so you can
-read a poster phase and then its written counterpart for depth. The mapping:
+Open them in phase order (0 → 8):
 
-| Phase | Posters | Theme | Written up in |
-|---|---|---|---|
-| **0 — Concept** | 01–04 | Vision, the problem, "why IDRM exists" | [`../docs/01-foundation.md`](../docs/01-foundation.md) |
-| **1 — Foundation** | 05–08 | Scope, stakeholders, domains, the incident lifecycle & workflow | [`../docs/01-foundation.md`](../docs/01-foundation.md) |
-| **2 — Architecture** | 09–16 | *What* IDRM is: system, layers, functional design, the modules, flows, evolution | [`../docs/02-architecture.md`](../docs/02-architecture.md) |
-| **3 — Engineering** | 17–20 | *How* it's built: repository, standards, patterns, the technology stack | [`../docs/03-engineering.md`](../docs/03-engineering.md) |
-| **4 — Data & maps** | 21–23 | The database, entities, and the GIS (geographic) layer | [`../docs/04-data.md`](../docs/04-data.md) |
-| **5 — Security** | 24–25 | Security architecture and the threat model | [`../docs/05-security.md`](../docs/05-security.md) |
-| **6 — Quality** | 26–27 | How we know it works: testing and CI/CD | [`../docs/06-quality.md`](../docs/06-quality.md) |
-| **7 — Operations** | 28–30 | Running it: Ubuntu deployment, observability, disaster recovery | [`../docs/07-operations.md`](../docs/07-operations.md) |
-| **8 — Organization & big picture** | 31–35 | Roles & ownership, the decision matrix, training paths, the roadmap, and the Big Picture (35) | [`../docs/08-organization.md`](../docs/08-organization.md) |
-
-*(New here? Start with the [documentation front door](../docs/README.md), which threads these into a reading path
-by role.)*
+| Phase | Posters | Theme |
+|---|---|---|
+| **0 — Concept** | 01–04 | Vision, the problem, "why IDRM exists" |
+| **1 — Foundation** | 05–08 | Scope, stakeholders, domains, the incident lifecycle & workflow |
+| **2 — Architecture** | 09–16 | *What* IDRM is: system, layers, functional design, the modules, flows, evolution |
+| **3 — Engineering** | 17–20 | *How* it's built: repository, standards, patterns, the technology stack |
+| **4 — Data & maps** | 21–23 | The database, entities, and the GIS (geographic) layer |
+| **5 — Security** | 24–25 | Security architecture and the threat model |
+| **6 — Quality** | 26–27 | How we know it works: testing and CI/CD |
+| **7 — Operations** | 28–30 | Running it: Ubuntu deployment, observability, disaster recovery |
+| **8 — Organization & big picture** | 31–35 | Roles & ownership, the decision matrix, training paths, the roadmap, and the Big Picture (35) |
 
 ---
 
-## The one refinement to be aware of (ADR-012)
+## What changed since the posters
 
-The finalized MVP specifications refined **two** stack specifics from the original posters, and the specs are
-authoritative on these points (the posters should be updated to match):
+The posters name many technologies as examples. The first version (MVP) is simpler:
 
-1. **View layer** = FastAPI-served **HTML + Tailwind CSS v4 + vanilla JS + Leaflet** (not Flask/Jinja/Bootstrap).
-2. **No Redis** in the MVP (sessions live in PostgreSQL); **MinIO** is added for file storage.
-
-Full rationale: [`../docs/99-decisions-and-history.md`](../docs/99-decisions-and-history.md) (ADR-012).
+- **Two apps, one database:** a public API (FastAPI) and a staff console (Flask), both on PostgreSQL with PostGIS;
+  no microservices.
+- **Redis is optional.** Sessions live in PostgreSQL. Uploaded files go to MinIO.
 
 ---
 
@@ -59,5 +53,4 @@ Full rationale: [`../docs/99-decisions-and-history.md`](../docs/99-decisions-and
 - **Phase 7 — Operations:** `poster_28`, `poster_29`, `poster_30` (each 2 pages)
 - **Phase 8 — Organization & big picture:** `poster_31` (2 pages), `poster_32`, `poster_33`, `poster_34`, `poster_35`
 
-*44 image files · 35 posters · ~78 MB total. These are the visual master; the documentation is their written,
-searchable derivation.*
+*44 image files · 35 posters · ~78 MB total.*
