@@ -24,15 +24,14 @@ Or directly:
 | Default | SQLite in-memory | Models, RBAC, services that don't need PL/pgSQL |
 | `IDRM_TEST_DATABASE_URL` set | PostgreSQL | Everything, including triggers and immutability rules |
 
+**The tests drop every table when they finish.** So `make test-pg` creates and uses a
+database of its own, `idrm_test`, and the tests refuse to run on any PostgreSQL database
+whose name does not end in `_test`. To use another one, create it, load the schema and
+name it:
+
 ```bash
-IDRM_TEST_DATABASE_URL="postgresql+psycopg2://idrm:idrm@localhost:5432/idrm_test" \
+IDRM_TEST_DATABASE_URL="postgresql+psycopg2://idrm:idrm@localhost:5432/other_test" \
   make test-pg
-```
-
-Create the test database first:
-
-```bash
-createdb -h localhost -U idrm idrm_test
 ```
 
 ## 3. Test layout
@@ -52,6 +51,7 @@ createdb -h localhost -U idrm idrm_test
 def app():
     application = create_app("testing")
     with application.app_context():
+        _refuse_a_real_database(db)     # only names ending in _test
         db.create_all()
         _seed_minimal(db)
         yield application

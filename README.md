@@ -1,5 +1,13 @@
 # IDRM — Identity Data & Risk Management
 
+> **⏸️ Parked since 2026-12-24, and not the disaster-response project.** This product only shares the initials.
+> For Integrated *Disaster Response* Management, go to [`idrm-mvp`](https://github.com/kalyancn4u/idrm-mvp); its staff
+> console is the folder `dashboard/` there.
+>
+> **Do not use this with real data.** It starts, and its database scripts are safe to run, but its permission and
+> sign-in rules do not match its documents, and most of its tests need repair. To take it up again, start with
+> `docs/review/06-todo-graph.md` in `idrm-mvp`, tasks TG-52, TG-54 and TG-55.
+
 > A self-contained reference implementation of an identity-risk platform with
 > **two operator consoles** — an **Admin** mode that fixes things and an
 > **Auditor** mode that proves things — built on **Flask**, **PostgreSQL**, and a
@@ -358,7 +366,9 @@ idrm/
 
 > **Note on `docker-entrypoint-initdb.d`:** Postgres runs those scripts *only when the data
 > volume is empty*. If you already booted the container, use `make migrate seed` instead —
-> that is the canonical path and it is idempotent.
+> that is the canonical path and it is idempotent. `99_reset.sql` is deliberately not among
+> them. If you first started this container before that was fixed, its tables were dropped:
+> run `make migrate seed passwords` once.
 
 
 ---

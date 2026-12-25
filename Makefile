@@ -24,6 +24,8 @@ PGUSER           ?= idrm
 PGPASSWORD       ?= idrm
 PGDATABASE       ?= idrm
 PGMAINT          ?= postgres
+# The tests drop every table when they finish, so they get a database of their own.
+PGTESTDATABASE   ?= $(PGDATABASE)_test
 
 export PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
 
@@ -31,7 +33,6 @@ DATABASE_URL     ?= postgresql+psycopg2://$(PGUSER):$(PGPASSWORD)@$(PGHOST):$(PG
 export DATABASE_URL
 
 PSQL             := PGPASSWORD=$(PGPASSWORD) psql -h $(PGHOST) -p $(PGPORT) -U $(PGUSER) -d $(PGDATABASE) -v ON_ERROR_STOP=1
-PSQL_MAINT       := PGPASSWORD=$(PGPASSWORD) psql -h $(PGHOST) -p $(PGPORT) -U $(PGMAINT) -d postgres -v ON_ERROR_STOP=1
 
 SQL_DIR          := sql
 SQL_FILES        := 01_schema.sql 02_functions_triggers.sql 03_indexes.sql \
@@ -100,10 +101,19 @@ db-down: ## Stop Postgres
 
 .PHONY: db-create
 db-create: ## Create role + database if missing
-	@$(PSQL_MAINT) -tc "SELECT 1 FROM pg_roles WHERE rolname='$(PGUSER)'" | grep -q 1 || \
-		$(PSQL_MAINT) -c "CREATE ROLE $(PGUSER) LOGIN PASSWORD '$(PGPASSWORD)';"
-	@$(PSQL_MAINT) -tc "SELECT 1 FROM pg_database WHERE datname='$(PGDATABASE)'" | grep -q 1 || \
-		$(PSQL_MAINT) -c "CREATE DATABASE $(PGDATABASE) OWNER $(PGUSER);"
+	@# Docker makes $(PGUSER) the administrator and has no "$(PGMAINT)" role; a native
+	@# install is the other way round. So: nothing to do if we can already connect,
+	@# else create what is missing as whichever of the two may do so.
+	@$(PSQL) -c "SELECT 1" >/dev/null 2>&1 && exit 0; \
+	admin=$(PGMAINT); \
+	as() { PGPASSWORD=$(PGPASSWORD) psql -h $(PGHOST) -p $(PGPORT) -U $$admin -d postgres -v ON_ERROR_STOP=1 "$$@"; }; \
+	if PGPASSWORD=$(PGPASSWORD) psql -h $(PGHOST) -p $(PGPORT) -U $(PGUSER) -d postgres -tAc \
+		"SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolcreatedb)" 2>/dev/null \
+		| grep -q 1; then admin=$(PGUSER); fi; \
+	as -tAc "SELECT 1 FROM pg_roles WHERE rolname='$(PGUSER)'" | grep -q 1 || \
+		as -c "CREATE ROLE $(PGUSER) LOGIN PASSWORD '$(PGPASSWORD)';" || exit 1; \
+	as -tAc "SELECT 1 FROM pg_database WHERE datname='$(PGDATABASE)'" | grep -q 1 || \
+		as -c "CREATE DATABASE $(PGDATABASE) OWNER $(PGUSER);" || exit 1
 	@echo -e "$(C_GREEN)✔ database $(PGDATABASE) ready$(C_RESET)"
 
 .PHONY: migrate
@@ -197,8 +207,14 @@ test: ## Run the test suite
 	@$(VENV_BIN)/pytest -q
 
 .PHONY: test-pg
-test-pg: ## Run tests against real Postgres
-	@IDRM_TEST_DATABASE_URL="$(DATABASE_URL)" $(VENV_BIN)/pytest -q -m ""
+test-pg: ## Run tests against real Postgres, in a database of their own
+ifeq ($(strip $(IDRM_TEST_DATABASE_URL)),)
+	@"$(MAKE)" --no-print-directory db-create migrate PGDATABASE=$(PGTESTDATABASE)
+	@IDRM_TEST_DATABASE_URL="postgresql+psycopg2://$(PGUSER):$(PGPASSWORD)@$(PGHOST):$(PGPORT)/$(PGTESTDATABASE)" \
+		$(VENV_BIN)/pytest -q -m ""
+else
+	@$(VENV_BIN)/pytest -q -m ""
+endif
 
 .PHONY: lint
 lint: ## Ruff + black --check

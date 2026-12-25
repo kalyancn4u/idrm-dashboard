@@ -11,12 +11,28 @@ from app import create_app
 from app.extensions import db as _db
 
 
+def _refuse_a_real_database(db):
+    """Stop everything unless this database is only for tests: we drop all its tables."""
+    if db.engine.dialect.name == "sqlite":
+        return
+    # Ask the server, rather than read the URL, so that no spelling of it gets past.
+    name = db.session.execute(text("SELECT current_database()")).scalar_one()
+    db.session.rollback()
+    if not name.endswith("_test"):
+        pytest.exit(
+            f"Refusing to run: the tests drop every table, and '{name}' is not a test "
+            "database (its name must end in _test).",
+            returncode=1,
+        )
+
+
 @pytest.fixture(scope="session")
 def app():
     os.environ.setdefault("FLASK_ENV", "testing")
     application = create_app("testing")
 
     with application.app_context():
+        _refuse_a_real_database(_db)
         _db.create_all()
         _seed_minimal(_db)
         yield application
