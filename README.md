@@ -6,7 +6,7 @@
 >
 > **Do not use this with real data.** It starts, and its database scripts are safe to run, but its permission and
 > sign-in rules do not match its documents, and most of its tests need repair. To take it up again, start with
-> `docs/review/06-todo-graph.md` in `idrm-mvp`, tasks TG-52, TG-54 and TG-55.
+> [`instructions.md`](instructions.md), tasks TG-52, TG-54 and TG-55.
 
 > A self-contained reference implementation of an identity-risk platform with
 > **two operator consoles** — an **Admin** mode that fixes things and an
