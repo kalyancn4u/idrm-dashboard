@@ -33,7 +33,8 @@ def create_app(config_name: str | None = None) -> Flask:
 
     import app.extensions as ext
 
-    ext.cache = build_cache()
+    with app.app_context():
+        ext.cache = build_cache()
 
     # ---- blueprints ---------------------------------------------------------
     from app.blueprints.admin import admin_bp

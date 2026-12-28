@@ -91,8 +91,9 @@ class TestingConfig(BaseConfig):
     DEBUG = True
     WTF_CSRF_ENABLED = False
     SECRET_KEY = "testing-secret"
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "IDRM_TEST_DATABASE_URL", "sqlite+pysqlite:///:memory:"
+    IDRM_RUN_SCAN_ON_BOOT = False    # it writes before the tests can check the database
+    SQLALCHEMY_DATABASE_URI = (      # `or`: .env.example leaves the setting blank
+        os.getenv("IDRM_TEST_DATABASE_URL") or "sqlite+pysqlite:///:memory:"
     )
     SQLALCHEMY_ENGINE_OPTIONS = {}   # in-memory SQLite dislikes pooling options
     PAGE_SIZE = 10

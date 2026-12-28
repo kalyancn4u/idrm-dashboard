@@ -30,7 +30,8 @@ The audit-immutability rule alone justifies the choice.
 make db-up        # docker compose up -d postgres
 ```
 
-Connects as `idrm` / `idrm` on `localhost:5432`, database `idrm`.
+Connects as `idrm` / `idrm` on `localhost:5432`, database `idrm`. The first start also
+loads the schema and the sample data (`01` to `05`, never `99_reset.sql`).
 
 ### Native install
 

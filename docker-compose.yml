@@ -21,7 +21,13 @@ services:
       - "5432:5432"
     volumes:
       - idrm-pgdata:/var/lib/postgresql/data
-      - ./sql:/docker-entrypoint-initdb.d:ro   # auto-runs *.sql on FIRST boot only
+      # Run in this order on FIRST boot only. Listed one by one on purpose:
+      # mounting the whole folder would also run 99_reset.sql, which drops everything.
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_functions_triggers.sql:/docker-entrypoint-initdb.d/02_functions_triggers.sql:ro
+      - ./sql/03_indexes.sql:/docker-entrypoint-initdb.d/03_indexes.sql:ro
+      - ./sql/04_seed_reference.sql:/docker-entrypoint-initdb.d/04_seed_reference.sql:ro
+      - ./sql/05_seed_sample.sql:/docker-entrypoint-initdb.d/05_seed_sample.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U idrm -d idrm"]
       interval: 5s

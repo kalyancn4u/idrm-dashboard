@@ -1,5 +1,7 @@
 # IDRM Documentation — Index
 
+> **⏸️ Parked, and not the disaster-response project:** see the notice in [`../README.md`](../README.md).
+
 Welcome. This is the map. Read top-to-bottom the first time; use as reference after.
 
 ## Reading order for newcomers
